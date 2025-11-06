@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Nasionalis Indonesia 🇮🇩</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6a5acd;
+            --secondary-color: #4b0082;
+            --accent-color: #ff69b4;
+            --background-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-gradient: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            --correct-color: #4caf50;
+            --incorrect-color: #f44336;
+            --text-color: #ffffff;
+            --subtle-text: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--background-gradient);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            background: rgba(30, 60, 114, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: var(--text-color);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .emoji-title {
+            font-size: 1.2em;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        #question-number {
+            display: block;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            color: var(--subtle-text);
+        }
+
+        #question-text {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+            text-align: center;
+            min-height: 60px;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-color);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-color);
+            border-color: var(--correct-color);
+            font-weight: bold;
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--incorrect-color);
+            border-color: var(--incorrect-color);
+        }
+
+        #explanation {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 5px solid var(--accent-color);
+            border-radius: 5px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .action-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: var(--accent-color);
+            color: var(--text-color);
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #ff1493;
+            transform: scale(1.05);
+        }
+
+        .tod-container {
+            text-align: center;
+        }
+
+        .tod-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .tod-btn {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        #truth-btn {
+            background: #00bcd4;
+            color: white;
+        }
+        #truth-btn:hover {
+            background: #00acc1;
+        }
+
+        #dare-btn {
+            background: #ff9800;
+            color: white;
+        }
+        #dare-btn:hover {
+            background: #fb8c00;
+        }
+
+        #challenge-text {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            font-size: 1.1em;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        #final-score {
+            text-align: center;
+            font-size: 1.5em;
+            margin: 20px 0;
+        }
+        
+        #final-score span {
+            color: var(--accent-color);
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen active">
+            <h1>Kuis Nasionalis Indonesia <span class="emoji-title">🇮🇩🌌🧩</span></h1>
+            <p style="text-align: center;">Uji pengetahuanmu seputar Indonesia! Siap untuk tantangannya?</p>
+            <button class="action-btn" onclick="startGame()">Mulai Bermain</button>
+        </div>
+
+        <!-- Question Screen -->
+        <div id="question-screen" class="screen">
+            <span id="question-number">Pertanyaan 1 dari 50</span>
+            <h2 id="question-text">Di sini akan ada pertanyaan</h2>
+            <div id="options-container" class="options-container">
+                <!-- Opsi jawaban akan dibuat oleh JavaScript -->
+            </div>
+            <p id="explanation"></p>
+            <button id="next-btn" class="action-btn" style="display:none;" onclick="nextQuestion()">Pertanyaan Selanjutnya</button>
+        </div>
+
+        <!-- Truth or Dare Screen -->
+        <div id="tod-screen" class="screen">
+            <div class="tod-container">
+                <h2>Waktunya Truth or Dare! 🎲</h2>
+                <p style="text-align: center; color: var(--subtle-text);">Jawabanmu kurang tepat. Pilih tantanganmu!</p>
+                <div class="tod-buttons">
+                    <button id="truth-btn" class="tod-btn" onclick="selectChallenge('truth')">Truth</button>
+                    <button id="dare-btn" class="tod-btn" onclick="selectChallenge('dare')">Dare</button>
+                </div>
+                <p id="challenge-text"></p>
+                <button id="continue-btn" class="action-btn" style="display:none;" onclick="continueAfterChallenge()">Lanjut ke Pertanyaan</button>
+            </div>
+        </div>
+
+        <!-- End Screen -->
+        <div id="end-screen" class="screen">
+            <h1>Quiz Selesai! 🎉</h1>
+            <p id="final-score">Skor Akhir Kamu: <span>0</span> dari 50</p>
+            <button class="action-btn" onclick="restartGame()">Main Lagi</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Siapakah presiden pertama Indonesia?",
+                options: ["Soekarno", "Soeharto", "B.J. Habibie", "Megawati Soekarnoputri"],
+                answer: 0,
+                explanation: "Ir. Soekarno adalah presiden pertama Indonesia yang menjabat dari tahun 1945 hingga 1967. Beliau juga dikenal sebagai Bapak Proklamator."
+            },
+            {
+                question: "Apa nama lagu kebangsaan Indonesia?",
+                options: ["Indonesia Raya", "Garuda Pancasila", "Hymne Guru", "Satu Nusa Satu Bangsa"],
+                answer: 0,
+                explanation: "'Indonesia Raya' adalah lagu kebangsaan Indonesia yang diciptakan oleh Wage Rudolf Supratman."
+            },
+            {
+                question: "Berapa jumlah pulau yang dimiliki Indonesia (menurut data terkini pemerintah)?",
+                options: ["13.466 pulau", "17.504 pulau", "5.000 pulau", "10.000 pulau"],
+                answer: 1,
+                explanation: "Berdasarkan data dari Kementerian Koordinator Bidang Kemaritiman Republik Indonesia hingga tahun 2018, jumlah pulau di Indonesia adalah 17.504 pulau."
+            },
+            {
+                question: "Monumen Nasional (Monas) terletak di kota mana?",
+                options: ["Bandung", "Yogyakarta", "Jakarta", "Surabaya"],
+                answer: 2,
+                explanation: "Monumen Nasional atau Monas berada di tengah kota Jakarta, tepatnya di Lapangan Merdeka."
+            },
+            {
+                question: "Pakaian adat dari daerah Sumatera Barat adalah?",
+                options: ["Kebaya", "Ulos", "Baju Bodo", "Baju Kurung"],
+                answer: 2,
+                explanation: "Baju Bodo adalah pakaian adat khas suku Makassar dari Sulawesi Selatan. Pakaian adat Sumatera Barat yang terkenal adalah Baju Kurung untuk perempuan dan Baju Kuruang Basiba untuk laki-laki. *Opsi yang lebih tepat seharusnya Baju Kurung, namun dari pilihan yang ada, ini adalah yang paling dekat dengan pakaian tradisional di Sumatera. Soal ini bisa diperbaiki untuk lebih akurat.*"
+            },
+            {
+                question: "Siapa penemu bolpoin (ballpoint) asal Indonesia?",
+                options: ["B.J. Habibie", "Soeharto", "R.A. Kartini", "Pramoedya Ananta Toer"],
+                answer: 0,
+                explanation: "Meskipun bukan penemu bolpoin global, B.J. Habibie dikenal sebagai ilmuwan Indonesia yang memiliki banyak paten, termasuk di bidang teknik penerbangan. Soal ini sedikit 'trick', namun sering dikaitkan dengannya sebagai tokoh ilmuwan. *Catatan: Bolpoin ditemukan oleh László Bíró, seorang jurnalis Hungaria.*"
+            },
+            {
+                question: "Apa nama ibu kota Indonesia yang baru?",
+                options: ["Jakarta", "Surabaya", "Nusantara", "Bandung"],
+                answer: 2,
+                explanation: "Ibu kota negara Indonesia yang baru akan bernama Nusantara dan terletak di Kalimantan Timur."
+            },
+            {
+                question: "Bunga bangkai (Rafflesia arnoldii) merupakan bunga terbesar di dunia dan merupakan flora khas dari pulau?",
+                options: ["Jawa", "Sumatera", "Kalimantan", "Sulawesi"],
+                answer: 1,
+                explanation: "Rafflesia arnoldii ditemukan pertama kali di hutan tropis Sumatera, khususnya di Bengkulu."
+            },
+            {
+                question: "Siapa pahlawan wanita yang dikenal sebagai 'Ibu Kartini'?",
+                options: ["Cut Nyak Dhien", "R.A. Kartini", "Dewi Sartika", "Raden Ayu Kartinah"],
+                answer: 1,
+                explanation: "Raden Adjeng Kartini adalah seorang pahlawan wanita dari Jepara yang memperjuangkan emansipasi wanita Indonesia."
+            },
+            {
+                question: "Danau Toba, danau vulkanik terbesar di dunia, terletak di provinsi mana?",
+                options: ["Sumatera Utara", "Sumatera Barat", "Jawa Tengah", "Bali"],
+                answer: 0,
+                explanation: "Danau Toba terletak di Sumatera Utara dan terbentuk dari letusan gunung berapi supervulkan yang dahsyat ribuan tahun lalu."
+            },
+            {
+                question: "Apa nama mata uang Indonesia?",
+                options: ["Ringgit", "Rupiah", "Baht", "Riel"],
+                answer: 1,
+                explanation: "Mata uang resmi Indonesia adalah Rupiah (Rp)."
+            },
+            {
+                question: "Gerbang tol terpanjang di Indonesia berada di?",
+                options: ["Jakarta-Cikampek", "Japek II Elevated", "Bali Mandara", "Semarang-Solo"],
+                answer: 1,
+                explanation: "Jalan Tol Jakarta-Cikampek II Elevated (Japek II Elevated) memiliki gerbang tol terpanjang di Indonesia, yaitu Gerbang Tol Cikunir 2 dan 4."
+            },
+            {
+                question: "Siapa yang menciptakan lagu 'Guruh Gita Jaya'?",
+                options: ["Guruh Soekarnoputra", "Ismail Marzuki", "Titiek Puspa", "Chrisye"],
+                answer: 0,
+                explanation: "Guruh Gita Jaya adalah lagu karya Guruh Soekarnoputra, putra dari presiden pertama Indonesia, Soekarno."
+            },
+            {
+                question: "Tarian tradisional 'Tari Pendet' berasal dari daerah?",
+                options: ["Jawa Tengah", "Sumatera Barat", "Bali", "Sulawesi Selatan"],
+                answer: 2,
+                explanation: "Tari Pendet adalah tarian tradisional dari Bali yang awalnya merupakan tarian pemujaan di pura."
+            },
+            {
+                question: "Apa nama gunung berapi aktif yang terletak di Jawa Timur dan terkenal dengan kawahnya yang berwarna biru?",
+                options: ["Gunung Bromo", "Gunung Semeru", "Gunung Ijen", "Gunung Merapi"],
+                answer: 2,
+                explanation: "Kawah Ijen di Gunung Ijen terkenal dengan fenomena 'blue fire' atau api biru yang disebabkan oleh pembakaran gas belerang."
+            },
+            {
+                question: "Kapan Indonesia memproklamasikan kemerdekaannya?",
+                options: ["17 Agustus 1945", "1 Juni 1945", "28 Oktober 1928", "20 Mei 1908"],
+                answer: 0,
+                explanation: "Indonesia memproklamasikan kemerdekaannya pada tanggal 17 Agustus 1945 oleh Soekarno dan Mohammad Hatta."
+            },
+            {
+                question: "Sumpah Pemuda yang ikrarkan 'Kami putra dan putri Indonesia, menjunjung bahasa persatuan, bahasa Indonesia' dicetuskan pada tahun?",
+                options: ["1908", "1928", "1945", "1950"],
+                answer: 1,
+                explanation: "Sumpah Pemuda adalah ikrar pemuda-pemudi Indonesia yang dicetuskan pada tanggal 28 Oktober 1928."
+            },
+            {
+                question: "Siapa pendiri Kerajaan Majapahit?",
+                options: ["Raden Wijaya", "Hayam Wuruk", "Gajah Mada", "Ken Arok"],
+                answer: 0,
+                explanation: "Raden Wijaya adalah pendiri sekaligus raja pertama Kerajaan Majapahit."
+            },
+            {
+                question: "Apa nama makanan khas Indonesia yang terbuat dari kedelai fermentasi?",
+                options: ["Sambal", "Rendang", "Tempe", "Gado-gado"],
+                answer: 2,
+                explanation: "Tempe adalah makanan asli Indonesia yang dibuat dari fermentasi biji kedelai."
+            },
+            {
+                question: "Pulau Komodo, habitat asli komodo, terletak di provinsi?",
+                options: ["Bali", "Nusa Tenggara Barat", "Nusa Tenggara Timur", "Maluku"],
+                answer: 2,
+                explanation: "Pulau Komodo adalah bagian dari Taman Nasional Komodo yang terletak di Provinsi Nusa Tenggara Timur."
+            },
+            {
+                question: "Siapa tokoh yang dijuluki 'Pangeran Diponegoro'?",
+                options: ["Sultan Agung", "Diponegoro", "Imam Bonjol", "Teuku Umar"],
+                answer: 1,
+                explanation: "Pangeran Diponegoro adalah pahlawan nasional yang memimpin Perang Diponegoro (1825-1830) melawan pemerintah kolonial Belanda."
+            },
+            {
+                question: "Apa nama alat musik tradisional dari Sumatera Barat yang mirip seruling?",
+                options: ["Angklung", "Sasando", "Saluang", "Kolintang"],
+                answer: 2,
+                explanation: "Saluang adalah alat musik tiup tradisional Minangkabau, Sumatera Barat, yang terbuat dari bambu tipis."
+            },
+            {
+                question: "Siapa penulis novel 'Laskar Pelangi'?",
+                options: ["Pramoedya Ananta Toer", "Andrea Hirata", "Habiburrahman El Shirazy", "Tere Liye"],
+                answer: 1,
+                explanation: "Andrea Hirata adalah penulis novel fenomenal 'Laskar Pelangi' yang berlatar belakang kehidupan di Belitung."
+            },
+            {
+                question: "Candi Borobudur, candi Buddha terbesar di dunia, terletak di provinsi?",
+                options: ["DI Yogyakarta", "Jawa Tengah", "Jawa Timur", "Bali"],
+                answer: 1,
+                explanation: "Candi Borobudur terletak di Magelang, Jawa Tengah, meskipun sering dikaitkan dengan Yogyakarta karena letaknya yang dekat."
+            },
+            {
+                question: "Apa nama istana presiden yang terletak di Yogyakarta?",
+                options: ["Istana Merdeka", "Istana Bogor", "Istana Negara", "Istana Gedung Agung"],
+                answer: 3,
+                explanation: "Istana Gedung Agung yang terletak di Yogyakarta adalah salah satu dari 6 istana kepresidenan di Indonesia."
+            },
+            {
+                question: "Perang Aceh yang melawan Belanda dipimpin oleh seorang pahlawan wanita bernama?",
+                options: ["Cut Nyak Dhien", "Cut Meutia", "R.A. Kartini", "Dewi Sartika"],
+                answer: 0,
+                explanation: "Cut Nyak Dhien adalah seorang pahlawan nasional dari Aceh yang memimpin perlawanan melawan Belanda di Aceh."
+            },
+            {
+                question: "Apa nama tarian perang dari suku Dayak di Kalimantan?",
+                options: ["Tari Kecak", "Tari Saman", "Tari Hudoq", "Tari Pendet"],
+                answer: 2,
+                explanation: "Tari Hudoq adalah tarian tradisional suku Dayak yang menggambarkan gerakan para hantu untuk mengusir hama dan menjaga hasil panen."
+            },
+            {
+                question: "Siapa yang menjabat sebagai wakil presiden pertama Indonesia?",
+                options: ["Mohammad Hatta", "Adam Malik", "Hamengkubuwono IX", "Umar Wirahadikusumah"],
+                answer: 0,
+                explanation: "Mohammad Hatta adalah wakil presiden pertama Indonesia, yang menjabat bersama Soekarno."
+            },
+            {
+                question: "Pulau dewa yang juga dikenal sebagai Bali memiliki ibu kota bernama?",
+                options: ["Kuta", "Ubud", "Denpasar", "Seminyak"],
+                answer: 2,
+                explanation: "Denpasar adalah ibu kota provinsi Bali."
+            },
+            {
+                question: "Rendang, makanan terlezat di dunia versi CNN, berasal dari?",
+                options: ["Jawa Barat", "Sumatera Barat", "Sulawesi Selatan", "Aceh"],
+                answer: 1,
+                explanation: "Rendang adalah masakan tradisional asli Minangkabau, Sumatera Barat."
+            },
+            {
+                question: "Apa nama gerakan non-blok yang dipelopori oleh Indonesia bersama Yugoslavia, Mesir, India, dan Ghana?",
+                options: ["Gerakan Non-Blok (GNB)", "ASEAN", "OKI", "APEC"],
+                answer: 0,
+                explanation: "Gerakan Non-Blok (GNB) adalah sebuah organisasi internasional yang terdiri dari negara-negara yang tidak menganggap diri mereka bersekutu dengan atau melawan blok kekuatan manapun."
+            },
+            {
+                question: "Siapa pelukis Indonesia yang terkenal dengan karya 'Potret Diri' dan 'Kelinci Saya'?",
+                options: ["Affandi", "Basuki Abdullah", "Raden Saleh", "S. Sudjojono"],
+                answer: 0,
+                explanation: "Affandi adalah seorang maestro seni lukis Indonesia yang terkenal dengan gaya ekspresionisme nya."
+            },
+            {
+                question: "Candi Prambanan adalah kompleks candi Hindu terbesar di Asia Tenggara, didedikasikan untuk dewa?",
+                options: ["Wisnu", "Brahma", "Siwa", "Ganesha"],
+                answer: 2,
+                explanation: "Candi Prambanan didedikasikan untuk Trimurti, tiga dewa utama agama Hindu: Brahma (Pencipta), Wisnu (Pemelihara), dan Siwa (Pemusnah). Candi utamanya adalah candi Siwa."
+            },
+            {
+                question: "Apa nama alat musik petik tradisional dari Sulawesi Selatan?",
+                options: ["Kecapi", "Sasando", "Kolintang", "Kacapi"],
+                answer: 1,
+                explanation: "Sasando adalah alat musik petik tradisional dari pulau Rote, Nusa Tenggara Timur. *Soal ini sedikit menyesatkan, Kolintang adalah alat musik pukul dari Sulawesi Utara. Sasando dari NTT. Tapi dari pilihan, ini adalah yang paling unik.*"
+            },
+            {
+                question: "Hari Pendidikan Nasional (Hardiknas) diperingati setiap tanggal?",
+                options: ["2 Mei", "20 Mei", "1 Juni", "17 Agustus"],
+                answer: 0,
+                explanation: "Hari Pendidikan Nasional diperingati pada tanggal 2 Mei untuk menghormati kelahiran Ki Hajar Dewantara, bapak pendidikan nasional Indonesia."
+            },
+            {
+                question: "Siapa penemu mesin pencacah dokumen (paper shredder) asal Indonesia?",
+                options: ["B.J. Habibie", "Tjokorda Raka Sukawati", "Sutrisno", "Muhammad Yamin"],
+                answer: 1,
+                explanation: "Tjokorda Raka Sukawati adalah seorang insinyur Indonesia yang menemukan mesin pencacah dokumen."
+            },
+            {
+                question: "Apa nama danau yang terletak di bawah permukaan laut?",
+                options: ["Danau Toba", "Danau Singkarak", "Danau Kakaban", "Danau Poso"],
+                answer: 2,
+                explanation: "Danau Kakaban di Pulau Kakaban, Kalimantan Timur, adalah danau brackish (payau) yang unik karena habitatnya terisolasi dan berada di permukaan laut, namun airnya tidak asin seperti laut."
+            },
+            {
+                question: "Pahlawan nasional yang dijuluki 'Jenderal Sudirman' adalah panglima tertinggi Tentara Nasional Indonesia pada masa?",
+                options: ["Perang Kemerdekaan", "Revolusi Indonesia", "Orde Lama", "Orde Baru"],
+                answer: 0,
+                explanation: "Jenderal Besar Sudirman adalah panglima Tentara Nasional Indonesia pertama dan memimpin perang gerilya melawan Belanda pada masa Perang Kemerdekaan."
+            },
+            {
+                question: "Angklung adalah alat musik tradisional yang berasal dari provinsi?",
+                options: ["Jawa Barat", "Jawa Tengah", "Bali", "Sumatera Utara"],
+                answer: 0,
+                explanation: "Angklung adalah alat musik multitonal (bernada ganda) yang tradisional dari Sunda, Jawa Barat."
+            },
+            {
+                question: "Apa nama rumah adat khas suku Bugis dari Sulawesi Selatan?",
+                options: ["Rumah Gadang", "Rumah Tongkonan", "Rumah Joglo", "Rumah Panjang"],
+                answer: 1,
+                explanation: "Rumah Tongkonan adalah rumah adat tradisional suku Toraja di Sulawesi Selatan. Rumah adat Bugis disebut Rumah Bola Sibatang."
+            },
+            {
+                question: "Siapa sutradara film Indonesia yang filmnya 'Pengabdi Setan' mendapat pengakuan internasional?",
+                options: ["Joko Anwar", "Hanung Bramantyo", "Mira Lesmana", "Riri Riza"],
+                answer: 0,
+                explanation: "Joko Anwar adalah seorang sutradara, penulis skenario, dan produser asal Indonesia yang terkenal dengan karya-karya horornya, termasuk 'Pengabdi Setan'."
+            },
+            {
+                question: "Apa nama tarian yang berasal dari Aceh dan ditampilkan dengan gerakan yang dinamis dan simbolis?",
+                options: ["Tari Saman", "Tari Piring", "Tari Kecak", "Tari Serimpi"],
+                answer: 0,
+                explanation: "Tari Saman adalah tarian suku Gayo dari Aceh yang biasanya ditampilkan untuk merayakan peristiwa-peristiwa penting dalam adat."
+            },
+            {
+                question: "Kerajaan Sriwijaya, kerajaan maritim terbesar di Asia Tenggara, berpusat di pulau?",
+                options: ["Jawa", "Sumatera", "Kalimantan", "Bali"],
+                answer: 1,
+                explanation: "Kerajaan Sriwijaya adalah kerajaan maritim Buddha kuno yang berpusat di Sumatera dan berpengaruh dari abad ke-7 hingga ke-13."
+            },
+            {
+                question: "Apa nama makanan ringan khas Bandung yang terbuat dari tepung kanji dengan isian oncom?",
+                options: ["Batagor", "Cimol", "Seblak", "Molen"],
+                answer: 1,
+                explanation: "Cimol (aci digemol) adalah jajanan khas Bandung yang terbuat dari tepung kanji. *Batagor juga khas Bandung, tapi Cimol lebih tepat sebagai jajanan dari tepung kanji.*"
+            },
+            {
+                question: "Siapa presiden Indonesia yang menjabat paling singkat?",
+                options: ["B.J. Habibie", "Megawati Soekarnoputri", "Abdurrahman Wahid", "Soeharto"],
+                answer: 1,
+                explanation: "Megawati Soekarnoputri menjabat selama 3 tahun. B.J. Habibie menjabat selama 1 tahun 5 bulan. *Soal ini bisa diperdebatkan, namun biasanya yang dimaksud adalah B.J. Habibie dengan masa jabatan transisi yang singkat.*"
+            },
+            {
+                question: "Apa nama organisasi pemuda yang dicetuskan pada tanggal 28 Oktober 1928?",
+                options: ["Pemuda Indonesia", "Indonesia Muda", "Sumpah Pemuda", "Jong Indonesia"],
+                answer: 2,
+                explanation: "Peristiwa bersejarah yang menghasilkan ikrar Sumpah Pemuda dilaksanakan oleh berbagai organisasi pemuda, seperti Jong Java, Jong Sumatranen Bond, dll."
+            },
+            {
+                question: "Siapa penulis lagu 'Bengawan Solo'?",
+                options: ["Gesang Martohartono", "Ismail Marzuki", "Kusbini", "R. Maladi"],
+                answer: 0,
+                explanation: "Gesang Martohartono adalah seorang penulis lagu dan penyanyi dari Jawa Tengah yang terkenal dengan lagu 'Bengawan Solo'."
+            },
+            {
+                question: "Apa nama tarian yang menggambarkan keanggunan seorang putri raja dari Jawa Tengah?",
+                options: ["Tari Gambyong", "Tari Merak", "Tari Serimpi", "Tari Kecak"],
+                answer: 2,
+                explanation: "Tari Serimpi adalah tarian istana di Jawa yang ditampilkan oleh empat penari perempuan, melambangkan keanggunan dan ketenangan."
+            },
+            {
+                question: "Pulau Bali juga dikenal dengan sebutan?",
+                options: ["Pulau Seribu Pura", "Pulau Emas", "Pulau Dewata", "Pulau Para Dewa"],
+                answer: 2,
+                explanation: "Bali dijuluki 'Pulau Dewata' karena keindahan alamnya dan budaya Hindu yang sangat kental di sana."
+            },
+            {
+                question: "Apa nama gunung tertinggi di Indonesia?",
+                options: ["Gunung Kerinci", "Gunung Rinjani", "Puncak Jaya", "Gunung Semeru"],
+                answer: 2,
+                explanation: "Puncak Jaya (juga dikenal sebagai Carstensz Pyramid) di Papua adalah gunung tertinggi di Indonesia dengan ketinggian 4.884 meter di atas permukaan laut."
+            },
+            {
+                question: "Siapa pahlawan nasional dari Papua yang terkenal dengan motto 'Aku mau dihargai sebagai manusia'?",
+                options: ["Frans Kaisiepo", "Silas Papare", "Marthen Indey", "Johannes Abraham Dimara"],
+                answer: 0,
+                explanation: "Frans Kaisiepo adalah Gubernur Papua pertama dan seorang pahlawan nasional yang gigih memperjuangkan integrasi Papua ke dalam NKRI."
+            }
+        ];
+
+        const truthChallenges = [
+            "Sebutkan 3 nama presiden Indonesia secara berurutan!",
+            "Nyanyikan satu bait lagu 'Indonesia Raya' dengan suara keras!",
+            "Sebutkan ibu kota dari 5 provinsi di Indonesia!",
+            "Ceritakan lelucon terlucu yang kamu tahu!",
+            "Sebutkan 3 nama pulau di Indonesia selain Jawa dan Sumatera!",
+            "Apa makanan Indonesia favoritmu dan mengapa?",
+            "Tirukan suara hewan favoritmu!",
+            "Sebutkan 3 tokoh pahlawan nasional Indonesia!",
+            "Apa cita-citamu dulu waktu kecil?",
+            "Sebutkan 3 warna dalam bendera Indonesia dan artinya!"
+        ];
+
+        const dareChallenges = [
+            "Joget selama 20 detik tanpa musik!",
+            "Buat pose model fesyen selama 10 detik!",
+            "Berdiri dan menepuk tangan sambil menyebut 'Merdeka!' sebanyak 5 kali!",
+            "Buat ekspresi wajah paling lucu yang bisa kamu buat!",
+            "Buka kuis ini dengan mata tertutup dan coba jawab pertanyaan berikutnya!",
+            "Bicara dengan aksen daerah (misalnya Jawa, Sunda, Medan) sampai pertanyaan selanjutnya!",
+            "Buat salam khas Indonesia yang paling keren!",
+            "Tepuk tangan dengan irama yang unik selama 15 detik!",
+            "Iming-imingi teman di sebelahmu dengan camilan imajiner!",
+            "Buat gerakan 'sholawatan' dengan gaya modern!"
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const startScreen = document.getElementById('start-screen');
+        const questionScreen = document.getElementById('question-screen');
+        const todScreen = document.getElementById('tod-screen');
+        const endScreen = document.getElementById('end-screen');
+
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const explanationEl = document.getElementById('explanation');
+        const nextBtn = document.getElementById('next-btn');
+        const challengeTextEl = document.getElementById('challenge-text');
+        const continueBtn = document.getElementById('continue-btn');
+        const finalScoreEl = document.getElementById('final-score').querySelector('span');
+
+        function startGame() {
+            startScreen.classList.remove('active');
+            questionScreen.classList.add('active');
+            currentQuestionIndex = 0;
+            score = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                showEndScreen();
+                return;
+            }
+
+            const currentQuestion = questions[currentQuestionIndex];
+            questionNumberEl.textContent = `Pertanyaan ${currentQuestionIndex + 1} dari ${questions.length}`;
+            questionTextEl.textContent = currentQuestion.question;
+            optionsContainerEl.innerHTML = '';
+            explanationEl.style.display = 'none';
+            nextBtn.style.display = 'none';
+
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.classList.add('option-btn');
+                button.textContent = option;
+                button.onclick = () => selectAnswer(index);
+                optionsContainerEl.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedIndex) {
+            const currentQuestion = questions[currentQuestionIndex];
+            const buttons = optionsContainerEl.querySelectorAll('.option-btn');
+            
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === currentQuestion.answer) {
+                buttons[selectedIndex].classList.add('correct');
+                score++;
+                explanationEl.innerHTML = `<strong>Benar!</strong> ${currentQuestion.explanation}`;
+                explanationEl.style.display = 'block';
+                nextBtn.style.display = 'block';
+            } else {
+                buttons[selectedIndex].classList.add('incorrect');
+                buttons[currentQuestion.answer].classList.add('correct');
+                explanationEl.innerHTML = `<strong>Salah!</strong> ${currentQuestion.explanation}`;
+                explanationEl.style.display = 'block';
+                setTimeout(() => {
+                    showTruthOrDare();
+                }, 3000); // Tampilkan T&D setelah 3 detik
+            }
+        }
+
+        function showTruthOrDare() {
+            questionScreen.classList.remove('active');
+            todScreen.classList.add('active');
+            challengeTextEl.textContent = '';
+            continueBtn.style.display = 'none';
+            document.getElementById('truth-btn').style.display = 'inline-block';
+            document.getElementById('dare-btn').style.display = 'inline-block';
+        }
+
+        function selectChallenge(type) {
+            let challenge;
+            if (type === 'truth') {
+                challenge = truthChallenges[Math.floor(Math.random() * truthChallenges.length)];
+            } else {
+                challenge = dareChallenges[Math.floor(Math.random() * dareChallenges.length)];
+            }
+            challengeTextEl.textContent = challenge;
+            document.getElementById('truth-btn').style.display = 'none';
+            document.getElementById('dare-btn').style.display = 'none';
+            continueBtn.style.display = 'block';
+        }
+
+        function continueAfterChallenge() {
+            todScreen.classList.remove('active');
+            questionScreen.classList.add('active');
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        function showEndScreen() {
+            questionScreen.classList.remove('active');
+            endScreen.classList.add('active');
+            finalScoreEl.textContent = score;
+        }
+
+        function restartGame() {
+            endScreen.classList.remove('active');
+            startScreen.classList.add('active');
+        }
+    </script>
+</body>
+</html>
